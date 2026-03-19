@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التطبيق — ClipAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0a0a0a;--white:#f5f2ed;--accent:#c8f53a;--gray:#1a1a1a;--gray-mid:#222;--text-muted:#777;--border:rgba(255,255,255,0.09);--font-display:'Cairo',sans-serif;--font-body:'Tajawal',sans-serif}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--black);color:var(--white);font-family:var(--font-body);font-size:15px;line-height:1.6;direction:rtl}
+
+.shell{display:flex;flex-direction:column;min-height:100vh;padding:1.5rem}
+
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.logo{font-family:var(--font-display);font-size:1.4rem;font-weight:900;color:var(--white);text-decoration:none}
+.logo span{color:var(--accent)}
+.status{display:inline-flex;align-items:center;gap:5px;font-size:.75rem;padding:3px 10px;border-radius:100px;background:rgba(200,245,58,.1);color:var(--accent);border:1px solid rgba(200,245,58,.2)}
+.status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:1.5rem;overflow-x:auto}
+.tab{padding:8px 14px;font-size:.85rem;font-weight:500;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;border-top:none;border-left:none;border-right:none;white-space:nowrap;transition:color .2s}
+.tab.active{color:var(--white);border-bottom-color:var(--accent)}
+.tab:hover:not(.active){color:rgba(255,255,255,.6)}
+
+.panel{display:none}
+.panel.active{display:block}
+
+.card{background:var(--gray);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:1rem}
+.lbl{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:8px}
+
+.input-row{display:flex;gap:8px;margin-bottom:.75rem}
+.input-row input{flex:1;height:40px;padding:0 12px;background:var(--gray-mid);border:1px solid var(--border);border-radius:10px;color:var(--white);font-family:var(--font-body);font-size:.9rem;direction:rtl;transition:border-color .2s}
+.input-row input:focus{outline:none;border-color:rgba(200,245,58,.35)}
+
+.btn{height:40px;padding:0 16px;font-size:.85rem;font-weight:600;border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--white);cursor:pointer;white-space:nowrap;font-family:var(--font-body);transition:background .15s}
+.btn:hover{background:rgba(255,255,255,.06)}
+.btn.primary{background:var(--accent);color:var(--black);border-color:var(--accent);font-weight:700}
+.btn.primary:hover{background:#b0d830}
+.btn.danger{color:#f09595;border-color:rgba(240,149,149,.25)}
+.btn.success{color:var(--accent);border-color:rgba(200,245,58,.25);background:rgba(200,245,58,.08)}
+.btn.full{width:100%;height:44px;font-size:.95rem;justify-content:center}
+
+.upload-zone{border:1px dashed rgba(255,255,255,.15);border-radius:12px;padding:2rem;text-align:center;color:var(--text-muted);font-size:.875rem;cursor:pointer;margin-bottom:.75rem;transition:background .15s,border-color .15s}
+.upload-zone:hover{background:rgba(255,255,255,.03);border-color:rgba(200,245,58,.25)}
+.upload-zone svg{width:22px;height:22px;margin:0 auto 8px;display:block;opacity:.4}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:.75rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:1rem}
+.metric{background:rgba(255,255,255,.04);border-radius:10px;padding:.85rem;text-align:right}
+.metric .n{font-family:var(--font-display);font-size:1.6rem;font-weight:900;color:var(--accent)}
+.metric .s{font-size:.72rem;color:var(--text-muted)}
+
+select{height:38px;width:100%;border:1px solid var(--border);border-radius:9px;background:var(--gray-mid);color:var(--white);font-family:var(--font-body);font-size:.875rem;padding:0 10px;direction:rtl}
+select:focus{outline:none;border-color:rgba(200,245,58,.35)}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:.875rem}
+.toggle-row:last-child{border-bottom:none}
+.tog{position:relative;width:36px;height:20px;cursor:pointer;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0}
+.tog-t{position:absolute;inset:0;background:rgba(255,255,255,.1);border-radius:10px;transition:background .2s}
+.tog input:checked+.tog-t{background:rgba(200,245,58,.35)}
+.tog-k{position:absolute;top:3px;left:3px;width:14px;height:14px;background:#aaa;border-radius:50%;transition:left .2s,background .2s}
+.tog input:checked~.tog-k{left:19px;background:var(--accent)}
+
+.stage{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:.875rem;flex-direction:row-reverse}
+.stage:last-child{border-bottom:none}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.d-ok{background:#639922}.d-on{background:var(--accent)}.d-w{background:rgba(255,255,255,.15)}
+.stage-n{flex:1;text-align:right}
+.stage-p{font-size:.75rem;font-family:monospace;color:var(--text-muted)}
+
+.tl{display:flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;height:46px;margin-bottom:.75rem;flex-direction:row-reverse}
+.seg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.7rem;color:var(--text-muted);border-left:1px solid var(--border);cursor:pointer;transition:background .12s;position:relative}
+.seg:last-child{border-left:none}
+.seg:hover{background:rgba(255,255,255,.04)}
+.seg.sel{background:rgba(200,245,58,.07);border-top:2px solid var(--accent)}
+.seg span{font-weight:600;font-size:.8rem}
+.seg small{font-size:.6rem;position:absolute;bottom:3px;color:rgba(255,255,255,.3)}
+
+.clip-card{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:.75rem;background:var(--gray)}
+.clip-head{display:flex;align-items:center;gap:8px;padding:.8rem 1rem;background:rgba(255,255,255,.02);border-bottom:1px solid var(--border);flex-direction:row-reverse}
+.clip-th{width:50px;height:34px;border-radius:5px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.clip-inf{flex:1;text-align:right}
+.clip-t{font-size:.875rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clip-m{font-size:.72rem;color:var(--text-muted);margin-top:2px}
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:.7rem;font-weight:600;margin-right:3px}
+.b-bl{background:rgba(55,138,221,.15);color:#85B7EB}
+.b-gr{background:rgba(99,153,34,.15);color:#97C459}
+.b-am{background:rgba(186,117,23,.15);color:#FAC775}
+.b-gy{background:rgba(255,255,255,.06);color:var(--text-muted)}
+.clip-body{padding:.8rem 1rem;text-align:right}
+.ts{font-size:.72rem;font-family:monospace;background:rgba(255,255,255,.05);padding:3px 7px;border-radius:4px;display:inline-block;margin-bottom:7px;direction:ltr}
+.hook{font-size:.82rem;color:var(--text-muted);font-style:italic;margin-bottom:9px}
+.clip-acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.clip-acts .btn{height:32px;padding:0 12px;font-size:.77rem}
+
+.sub-edit{width:100%;border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:.875rem;line-height:1.7;resize:vertical;min-height:110px;background:var(--gray-mid);color:var(--white);font-family:var(--font-body);direction:rtl}
+.sub-edit:focus{outline:none;border-color:rgba(200,245,58,.35)}
+
+.style-opts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.75rem;justify-content:flex-end}
+.sopt{border:1px solid var(--border);border-radius:8px;padding:5px 11px;font-size:.75rem;cursor:pointer;color:var(--text-muted);background:transparent;font-family:var(--font-body);transition:all .15s}
+.sopt.active,.sopt:hover{border-color:rgba(200,245,58,.3);color:var(--white);background:rgba(200,245,58,.07)}
+
+.range-row{display:flex;align-items:center;gap:10px;padding:7px 0;flex-direction:row-reverse}
+.range-row label{min-width:120px;font-size:.825rem;color:var(--text-muted);text-align:right}
+.range-row input[type=range]{flex:1;accent-color:var(--accent)}
+.range-row span{min-width:30px;font-size:.75rem;font-family:monospace;color:var(--text-muted);text-align:left}
+
+.export-card{border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:.75rem;display:flex;align-items:center;gap:10px;flex-direction:row-reverse}
+.ex-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0}
+.ex-inf{flex:1;text-align:right}
+.ex-name{font-size:.9rem;font-weight:600}
+.ex-desc{font-size:.72rem;color:var(--text-muted);margin-top:2px}
+
+.json-block{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:9px;padding:12px;font-family:monospace;font-size:.7rem;color:var(--text-muted);line-height:1.6;max-height:260px;overflow-y:auto;white-space:pre;direction:ltr;text-align:left;margin-top:.5rem}
+
+.sep{height:1px;background:var(--border);margin:1rem 0}
+.hint{font-size:.75rem;color:var(--text-muted);margin-top:4px;text-align:right}
+
+.btn-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:.75rem}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="top-bar">
+    <a href="index.html" class="logo">Clip<span>AI</span></a>
+    <span class="status">الوكيل جاهز</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="sw('input')">الإدخال</button>
+    <button class="tab" onclick="sw('analysis')">التحليل</button>
+    <button class="tab" onclick="sw('clips')">المقاطع</button>
+    <button class="tab" onclick="sw('subtitles')">الترجمة</button>
+    <button class="tab" onclick="sw('enhance')">التحسين</button>
+    <button class="tab" onclick="sw('export')">التصدير</button>
+    <button class="tab" onclick="sw('json')">JSON</button>
+  </div>
+
+  <!-- الإدخال -->
+  <div id="p-input" class="panel active">
+    <div class="lbl">مصدر الفيديو</div>
+    <div class="card">
+      <div class="input-row">
+        <button class="btn primary" onclick="go()">↗ تحليل</button>
+        <input id="url" type="text" placeholder="الصق رابط يوتيوب أو Google Drive...">
+      </div>
+      <div class="hint">يدعم: يوتيوب · فيميو · Google Drive · Dropbox · MP4 مباشر</div>
+    </div>
+    <div style="text-align:center;font-size:.8rem;color:var(--text-muted);margin:.25rem 0">أو</div>
+    <div class="upload-zone" onclick="upload()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+      رفع ملف فيديو — MP4 · MOV · AVI · MKV حتى 10 جيجابايت
+    </div>
+    <div class="sep"></div>
+    <div class="lbl">الإعدادات</div>
+    <div class="card">
+      <div class="g2">
+        <div><div class="hint" style="margin-bottom:5px">عدد المقاطع</div>
+          <select><option>3</option><option>5</option><option selected>7</option><option>10</option></select></div>
+        <div><div class="hint" style="margin-bottom:5px">مدة المقطع</div>
+          <select><option>15 ث</option><option>30 ث</option><option selected>60 ث</option><option>90 ث</option></select></div>
+      </div>
+      <div class="g2">
+        <div><div class="hint" style="margin-bottom:5px">المنصة</div>
+          <select><option>يوتيوب شورتس</option><option selected>تيك توك</option><option>ريلز</option><option>الكل</option></select></div>
+        <div><div class="hint" style="margin-bottom:5px">اللغة</div>
+          <select><option selected>العربية</option><option>الإنجليزية</option><option>الفرنسية</option><option>تلقائي</option></select></div>
+      </div>
+      <div class="toggle-row"><span>إعادة كتابة الخطاف (AI)</span><label class="tog"><input type="checkbox" checked><div class="tog-t"></div><div class="tog-k"></div></label></div>
+      <div class="toggle-row"><span>تتبع الوجه + قص 9:16</span><label class="tog"><input type="checkbox" checked><div class="tog-t"></div><div class="tog-k"></div></label></div>
+      <div class="toggle-row"><span>حذف الصمت</span><label class="tog"><input type="checkbox" checked><div class="tog-t"></div><div class="tog-k"></div></label></div>
+      <div class="toggle-row"><span>موسيقى خلفية تلقائية</span><label class="tog"><input type="checkbox"><div class="tog-t"></div><div class="tog-k"></div></label></div>
+    </div>
+    <button class="btn primary full" onclick="go()">تشغيل الوكيل</button>
+  </div>
+
+  <!-- التحليل -->
+  <div id="p-analysis" class="panel">
+    <div class="g3">
+      <div class="metric"><div class="n">47:23</div><div class="s">مدة الفيديو</div></div>
+      <div class="metric"><div class="n">7</div><div class="s">مقاطع مكتشفة</div></div>
+      <div class="metric"><div class="n">96%</div><div class="s">دقة النسخ</div></div>
+    </div>
+    <div class="card">
+      <div class="lbl" style="margin-bottom:10px">مراحل المعالجة</div>
+      <div class="stage"><div class="dot d-ok"></div><div class="stage-n">استخراج الصوت</div><span class="stage-p">100%</span></div>
+      <div class="stage"><div class="dot d-ok"></div><div class="stage-n">نسخ الكلام (Whisper)</div><span class="stage-p">100%</span></div>
+      <div class="stage"><div class="dot d-ok"></div><div class="stage-n">رصد الذروات العاطفية</div><span class="stage-p">100%</span></div>
+      <div class="stage"><div class="dot d-ok"></div><div class="stage-n">اكتشاف تغييرات المشهد</div><span class="stage-p">100%</span></div>
+      <div class="stage"><div class="dot d-on"></div><div class="stage-n">تصنيف المقاطع وتقييمها</div><span class="stage-p" id="sp">68%</span></div>
+      <div class="stage"><div class="dot d-w"></div><div class="stage-n">تتبع الوجه والقص</div><span class="stage-p">—</span></div>
+      <div class="stage"><div class="dot d-w"></div><div class="stage-n">توليد الترجمة</div><span class="stage-p">—</span></div>
+      <div class="stage"><div class="dot d-w"></div><div class="stage-n">تصيير وتصدير</div><span class="stage-p">—</span></div>
+    </div>
+    <div class="card">
+      <div class="lbl" style="margin-bottom:8px">الخط الزمني للتفاعل</div>
+      <div class="tl">
+        <div class="seg sel" onclick="sel(this)"><span>خ</span><small>0:00</small></div>
+        <div class="seg" onclick="sel(this)"><span>↑</span><small>4:17</small></div>
+        <div class="seg" onclick="sel(this)"><span>خ</span><small>9:02</small></div>
+        <div class="seg" onclick="sel(this)"><span>↑</span><small>14:45</small></div>
+        <div class="seg" onclick="sel(this)"><span>خ</span><small>22:11</small></div>
+        <div class="seg" onclick="sel(this)"><span>↑</span><small>31:08</small></div>
+        <div class="seg" onclick="sel(this)"><span>خ</span><small>41:55</small></div>
+      </div>
+      <div style="display:flex;gap:10px;font-size:.7rem;color:var(--text-muted);justify-content:flex-end">
+        <span><b>خ</b> = خطاف</span><span><b>↑</b> = ذروة تفاعل</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+      <span class="badge b-bl">بودكاست</span><span class="badge b-am">مقابلة</span>
+      <span class="badge b-gr">تعليمي</span><span class="badge b-gy">عربي</span>
+    </div>
+  </div>
+
+  <!-- المقاطع -->
+  <div id="p-clips" class="panel">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;flex-direction:row-reverse">
+      <div class="lbl" style="margin-bottom:0">المقاطع المولّدة (7)</div>
+      <button class="btn" style="font-size:.75rem;height:32px">إعادة توليد</button>
+    </div>
+    <div id="clips-list"></div>
+  </div>
+
+  <!-- الترجمة -->
+  <div id="p-subtitles" class="panel">
+    <div class="lbl">نمط الترجمة</div>
+    <div class="style-opts">
+      <button class="sopt active" onclick="pickS(this,'minimal')">بسيط</button>
+      <button class="sopt" onclick="pickS(this,'bold')">عريض (تيك توك)</button>
+      <button class="sopt" onclick="pickS(this,'animated')">متحرك</button>
+      <button class="sopt" onclick="pickS(this,'karaoke')">كاريوكي</button>
+      <button class="sopt" onclick="pickS(this,'arabic')">عربي RTL</button>
+    </div>
+    <div class="card" style="margin-bottom:1rem">
+      <div class="lbl" style="margin-bottom:8px">معاينة</div>
+      <div style="background:#111;border-radius:8px;padding:1.25rem;text-align:center;min-height:70px;display:flex;align-items:center;justify-content:center">
+        <span id="sdemo" style="font-size:1.1rem;color:#fff;direction:rtl">كل إمبراطورية عظيمة بدأت بفكرة واحدة.</span>
+      </div>
+    </div>
+    <div class="lbl">تحرير ترجمة المقطع الأول</div>
+    <div class="card">
+      <textarea class="sub-edit">كل إمبراطورية عظيمة بدأت بفكرة واحدة.
+السؤال هو — هل لديك الشجاعة للتصرف؟
+لأن أغلب الناس لا يفعلون ذلك أبدًا.</textarea>
+      <div class="btn-row">
+        <button class="btn" style="font-size:.77rem;height:32px">إعادة الكتابة للانتشار</button>
+        <button class="btn" style="font-size:.77rem;height:32px">ترجمة للإنجليزية</button>
+        <button class="btn" style="font-size:.77rem;height:32px">حفظ</button>
+      </div>
+    </div>
+    <div class="g2">
+      <div><div class="hint" style="margin-bottom:5px">الخط</div><select><option selected>عربي افتراضي</option><option>عريض</option><option>مستدير</option></select></div>
+      <div><div class="hint" style="margin-bottom:5px">لون التمييز</div><select><option selected>أصفر</option><option>أبيض</option><option>سماوي</option></select></div>
+    </div>
+    <div class="toggle-row"><span>كاريوكي (كلمة بكلمة)</span><label class="tog"><input type="checkbox"><div class="tog-t"></div><div class="tog-k"></div></label></div>
+    <div class="toggle-row"><span>إضافة رموز تعبيرية</span><label class="tog"><input type="checkbox" checked><div class="tog-t"></div><div class="tog-k"></div></label></div>
+  </div>
+
+  <!-- التحسين -->
+  <div id="p-enhance" class="panel">
+    <div class="lbl">الصورة</div>
+    <div class="card">
+      <div class="range-row"><label>السطوع</label><input type="range" min="-50" max="50" value="10" oninput="this.nextElementSibling.textContent=this.value"><span>10</span></div>
+      <div class="range-row"><label>التباين</label><input type="range" min="-50" max="50" value="15" oninput="this.nextElementSibling.textContent=this.value"><span>15</span></div>
+      <div class="range-row"><label>التشبع</label><input type="range" min="-50" max="50" value="5" oninput="this.nextElementSibling.textContent=this.value"><span>5</span></div>
+      <div class="range-row"><label>الحدة</label><input type="range" min="0" max="100" value="30" oninput="this.nextElementSibling.textContent=this.value"><span>30</span></div>
+    </div>
+    <div class="lbl">الصوت</div>
+    <div class="card">
+      <div class="range-row"><label>مستوى الموسيقى</label><input type="range" min="0" max="100" value="20" oninput="this.nextElementSibling.textContent=this.value+'%'"><span>20%</span></div>
+      <div class="range-row"><label>تعزيز الصوت</label><input type="range" min="0" max="100" value="60" oninput="this.nextElementSibling.textContent=this.value+'%'"><span>60%</span></div>
+      <div class="sep" style="margin:.5rem 0"></div>
+      <div class="toggle-row"><span>تقليل الضوضاء</span><label class="tog"><input type="checkbox" checked><div class="tog-t"></div><div class="tog-k"></div></label></div>
+      <div class="toggle-row"><span>تطبيع الصوت</span><label class="tog"><input type="checkbox" checked><div class="tog-t"></div><div class="tog-k"></div></label></div>
+    </div>
+    <div class="lbl">مكتبة الموسيقى</div>
+    <div class="card">
+      <select style="margin-bottom:8px">
+        <option>اختيار تلقائي</option><option>تحفيزي</option><option>هادئ</option><option>إسلامي / نشيد</option><option>بدون موسيقى</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- التصدير -->
+  <div id="p-export" class="panel">
+    <div class="lbl">صيغ التصدير</div>
+    <div class="export-card">
+      <button class="btn success" style="font-size:.77rem;height:32px">تحميل الكل</button>
+      <span class="badge b-gr">جاهز</span>
+      <div class="ex-inf"><div class="ex-name">تيك توك</div><div class="ex-desc">9:16 · 1080×1920 · H.264 · حتى 60ث</div></div>
+      <div class="ex-icon" style="background:rgba(242,78,78,.12);color:#f09595;font-size:.65rem">TT</div>
+    </div>
+    <div class="export-card">
+      <button class="btn success" style="font-size:.77rem;height:32px">تحميل الكل</button>
+      <span class="badge b-gr">جاهز</span>
+      <div class="ex-inf"><div class="ex-name">يوتيوب شورتس</div><div class="ex-desc">9:16 · 1080×1920 · H.264 · مع فصول</div></div>
+      <div class="ex-icon" style="background:rgba(242,78,78,.12);color:#f09595;font-size:.6rem">YT</div>
+    </div>
+    <div class="export-card">
+      <button class="btn success" style="font-size:.77rem;height:32px">تحميل الكل</button>
+      <span class="badge b-gr">جاهز</span>
+      <div class="ex-inf"><div class="ex-name">إنستغرام ريلز</div><div class="ex-desc">9:16 · 1080×1920 · إطار غلاف · 90ث</div></div>
+      <div class="ex-icon" style="background:rgba(250,199,117,.12);color:#FAC775;font-size:.6rem">IG</div>
+    </div>
+    <div class="sep"></div>
+    <div id="exp-clips"></div>
+  </div>
+
+  <!-- JSON -->
+  <div id="p-json" class="panel">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem;flex-direction:row-reverse">
+      <div class="lbl" style="margin-bottom:0">هيكل المشروع (JSON)</div>
+      <button class="btn" style="font-size:.75rem;height:32px" onclick="copyJ()">نسخ</button>
+    </div>
+    <div class="json-block" id="jout"></div>
+    <div class="hint">يمكن استيراد هذا الملف لاستكمال التحرير أو إرساله لأي pipeline خارجي.</div>
+  </div>
+
+</div>
+
+<script>
+const clips=[
+  {id:1,title:"الخطاف الذي يغير كل شيء",ts:"0:00–0:58",dur:"58ث",score:97,p:"تيك توك",hook:"هل تعلم أن 95% من الناس لا يتصرفون أبدًا؟",tags:["b-bl","خطاف"]},
+  {id:2,title:"لماذا يبقى أغلب الناس عالقين",ts:"4:17–5:09",dur:"52ث",score:91,p:"يوتيوب شورتس",hook:"السبب الحقيقي ليس ما تظنه.",tags:["b-am","ذروة"]},
+  {id:3,title:"قاعدة الثلاث ثوانٍ",ts:"9:02–9:55",dur:"53ث",score:88,p:"ريلز",hook:"لديك 3 ثوانٍ قبل أن يمرر المشاهد.",tags:["b-bl","خطاف"]},
+  {id:4,title:"ما يقوله الإسلام عن العمل",ts:"14:45–15:38",dur:"53ث",score:85,p:"الكل",hook:"آية يفهمها أغلب الناس بشكل خاطئ.",tags:["b-gr","إسلامي"]},
+  {id:5,title:"اللحظة التي غيرت كل شيء",ts:"22:11–23:04",dur:"53ث",score:82,p:"تيك توك",hook:"قرار واحد كلّفني سنتين.",tags:["b-am","قصة"]},
+  {id:6,title:"ابنِ أنظمة لا أهدافاً",ts:"31:08–32:01",dur:"53ث",score:79,p:"يوتيوب شورتس",hook:"الأهداف ماتت. الأنظمة هي كل شيء.",tags:["b-bl","رؤية"]},
+  {id:7,title:"النداء الأخير للعمل",ts:"41:55–42:48",dur:"53ث",score:76,p:"الكل",hook:"53 ثانية تستحق مشاهدتها.",tags:["b-gr","CTA"]},
+];
+
+document.getElementById('clips-list').innerHTML=clips.map(c=>`
+<div class="clip-card">
+  <div class="clip-head">
+    <div class="clip-th"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><polygon points="5,3 13,8 5,13" fill="currentColor" opacity=".6"/></svg></div>
+    <div class="clip-inf">
+      <div class="clip-t">#${c.id} — ${c.title}</div>
+      <div class="clip-m">${c.dur} · ${c.p} · ${c.score}/100</div>
+    </div>
+    ${c.tags.map(t=>`<span class="badge ${t}">${t.startsWith('b-')?c.tags[1]:t}</span>`).filter((_,i)=>i===1).join('')}
+  </div>
+  <div class="clip-body">
+    <div class="ts">${c.ts}</div>
+    <div class="hook">"${c.hook}"</div>
+    <div class="clip-acts">
+      <button class="btn">إعادة كتابة الخطاف</button>
+      <button class="btn">تعليقات</button>
+      <button class="btn">قص</button>
+      <button class="btn danger">حذف</button>
+    </div>
+  </div>
+</div>`).join('');
+
+document.getElementById('exp-clips').innerHTML=clips.map(c=>`
+<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);flex-direction:row-reverse;font-size:.82rem">
+  <span style="color:var(--text-muted);min-width:18px">#${c.id}</span>
+  <span style="flex:1;text-align:right">${c.title}</span>
+  <span style="color:var(--text-muted);font-size:.72rem">${c.dur}</span>
+  <button class="btn" style="height:28px;font-size:.72rem;padding:0 10px">↓ MP4</button>
+</div>`).join('');
+
+const jd={agent:"ClipAI v1.0",clips:clips.map(c=>({id:c.id,title:c.title,timestamps:c.ts,duration:c.dur,score:c.score,hook:c.hook,platform:c.p}))};
+document.getElementById('jout').textContent=JSON.stringify(jd,null,2);
+
+function sw(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>{if(t.getAttribute('onclick')===`sw('${id}')`)t.classList.add('active')});
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('p-'+id).classList.add('active');
+}
+
+function sel(el){document.querySelectorAll('.seg').forEach(s=>s.classList.remove('sel'));el.classList.add('sel')}
+
+function pickS(el,s){
+  document.querySelectorAll('.sopt').forEach(o=>o.classList.remove('active'));el.classList.add('active');
+  const d=document.getElementById('sdemo');
+  const st={minimal:{fontSize:'1rem',fontWeight:'400',color:'#fff'},bold:{fontSize:'1.3rem',fontWeight:'700',color:'#FFD700'},animated:{fontSize:'1.1rem',fontWeight:'500',color:'#fff'},karaoke:{fontSize:'1.1rem',fontWeight:'500',color:'#FF6B6B'},arabic:{fontSize:'1.15rem',fontWeight:'500',color:'#fff',direction:'rtl'}};
+  Object.assign(d.style,st[s]||st.minimal);
+}
+
+function go(){
+  const v=document.getElementById('url').value;
+  if(!v){document.getElementById('url').placeholder='الرجاء إدخال رابط أولاً';return;}
+  sw('analysis');let p=68;
+  const el=document.getElementById('sp');
+  const t=setInterval(()=>{p+=2;if(el)el.textContent=Math.min(p,100)+'%';if(p>=100){clearInterval(t);setTimeout(()=>sw('clips'),500)}},70);
+}
+
+function upload(){document.getElementById('url').value='[تم الرفع: video.mp4]';go();}
+function copyJ(){navigator.clipboard.writeText(document.getElementById('jout').textContent).catch(()=>{})}
+</script>
+</body>
+</html>

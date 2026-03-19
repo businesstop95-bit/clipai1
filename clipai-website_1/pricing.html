@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التسعير — ClipAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black:#0a0a0a;--white:#f5f2ed;--accent:#c8f53a;--accent-dark:#a8d420;
+  --gray:#1a1a1a;--gray-mid:#2a2a2a;--text-muted:#888;--border:rgba(255,255,255,0.08);
+  --font-display:'Cairo',sans-serif;--font-body:'Tajawal',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--black);color:var(--white);font-family:var(--font-body);font-size:16px;line-height:1.7}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1rem 3rem;background:rgba(10,10,10,0.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:var(--font-display);font-size:1.6rem;font-weight:900;color:var(--white);text-decoration:none}
+.nav-logo span{color:var(--accent)}
+.nav-links{display:flex;align-items:center;gap:2rem;list-style:none}
+.nav-links a{color:var(--text-muted);text-decoration:none;font-size:.9rem;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--white)}
+.nav-cta{background:var(--accent);color:var(--black)!important;padding:.5rem 1.25rem;border-radius:100px;font-weight:700!important}
+
+.page-hero{padding:10rem 2rem 5rem;text-align:center;background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(200,245,58,0.1),transparent 70%)}
+.section-tag{display:inline-block;background:rgba(200,245,58,0.1);color:var(--accent);border:1px solid rgba(200,245,58,0.2);padding:.25rem .85rem;border-radius:100px;font-size:.75rem;font-weight:700;letter-spacing:.08em;margin-bottom:1rem}
+h1{font-family:var(--font-display);font-size:clamp(2rem,5vw,3.5rem);font-weight:900;letter-spacing:-.02em;margin-bottom:1rem}
+.page-hero p{color:var(--text-muted);font-size:1.05rem;max-width:480px;margin:0 auto}
+
+.toggle-wrap{display:flex;align-items:center;gap:1rem;justify-content:center;margin:2.5rem 0}
+.toggle-label{font-size:.9rem;color:var(--text-muted)}
+.toggle-label.active{color:var(--white);font-weight:600}
+.toggle-switch{position:relative;width:52px;height:28px;cursor:pointer}
+.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-track{position:absolute;inset:0;background:var(--gray-mid);border-radius:14px;border:1px solid var(--border);transition:background .2s}
+.toggle-switch input:checked+.toggle-track{background:rgba(200,245,58,.3)}
+.toggle-thumb{position:absolute;top:4px;left:4px;width:20px;height:20px;background:var(--text-muted);border-radius:50%;transition:left .2s,background .2s}
+.toggle-switch input:checked~.toggle-thumb{left:28px;background:var(--accent)}
+.save-badge{background:rgba(200,245,58,.15);color:var(--accent);border:1px solid rgba(200,245,58,.25);padding:.2rem .6rem;border-radius:100px;font-size:.7rem;font-weight:700}
+
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.5rem;max-width:1000px;margin:0 auto;padding:0 2rem 6rem}
+
+.plan{border:1px solid var(--border);border-radius:20px;padding:2rem;background:rgba(255,255,255,0.02);position:relative;transition:border-color .2s,transform .2s}
+.plan:hover{border-color:rgba(255,255,255,.15);transform:translateY(-4px)}
+.plan.featured{border-color:rgba(200,245,58,.4);background:rgba(200,245,58,.04)}
+.plan-badge{position:absolute;top:-13px;right:1.5rem;background:var(--accent);color:var(--black);font-size:.72rem;font-weight:800;padding:.25rem .8rem;border-radius:100px}
+.plan-name{font-family:var(--font-display);font-size:.85rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem}
+.plan-price{font-family:var(--font-display);font-size:3rem;font-weight:900;line-height:1;margin-bottom:.25rem}
+.plan-price sup{font-size:1.2rem;font-weight:600;vertical-align:super}
+.plan-price .period{font-size:.9rem;font-weight:400;color:var(--text-muted)}
+.plan-annual{font-size:.8rem;color:var(--accent);margin-bottom:1rem;min-height:1.2rem}
+.plan-desc{font-size:.875rem;color:var(--text-muted);padding-bottom:1.25rem;border-bottom:1px solid var(--border);margin-bottom:1.25rem}
+.plan-features{list-style:none;margin-bottom:1.75rem}
+.plan-features li{display:flex;align-items:flex-start;gap:.6rem;font-size:.875rem;padding:.35rem 0}
+.plan-features li::before{content:'✓';color:var(--accent);font-weight:700;flex-shrink:0;margin-top:.1rem}
+.plan-features li.off{color:var(--text-muted)}
+.plan-features li.off::before{content:'×';color:#444}
+
+.btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:var(--accent);color:var(--black);padding:.85rem 2rem;border-radius:100px;font-family:var(--font-body);font-size:.95rem;font-weight:700;text-decoration:none;border:none;cursor:pointer;width:100%;transition:background .2s,transform .15s}
+.btn-primary:hover{background:var(--accent-dark);transform:translateY(-1px)}
+.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:transparent;color:var(--white);padding:.85rem 2rem;border-radius:100px;font-family:var(--font-body);font-size:.95rem;font-weight:500;text-decoration:none;border:1px solid var(--border);cursor:pointer;width:100%;transition:border-color .2s,background .2s}
+.btn-ghost:hover{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.05)}
+
+.faq-section{padding:4rem 2rem 6rem;max-width:720px;margin:0 auto}
+.faq-section h2{font-family:var(--font-display);font-size:1.8rem;font-weight:900;margin-bottom:2rem;text-align:center}
+.faq-item{border-bottom:1px solid var(--border);padding:1.25rem 0}
+.faq-q{font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:.95rem}
+.faq-q::after{content:'+';font-size:1.3rem;color:var(--accent);font-weight:300;flex-shrink:0}
+.faq-q.open::after{content:'−'}
+.faq-a{display:none;color:var(--text-muted);font-size:.9rem;margin-top:.75rem;line-height:1.7}
+.faq-a.open{display:block}
+
+footer{border-top:1px solid var(--border);padding:2.5rem;text-align:center}
+.footer-logo{font-family:var(--font-display);font-size:1.3rem;font-weight:900;margin-bottom:.75rem}
+.footer-logo span{color:var(--accent)}
+.footer-copy{font-size:.8rem;color:#444}
+
+@media(max-width:768px){nav{padding:1rem 1.5rem}.nav-links{display:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Clip<span>AI</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html#features">المميزات</a></li>
+    <li><a href="index.html#app">التطبيق</a></li>
+    <li><a href="pricing.html" style="color:var(--accent)">التسعير</a></li>
+    <li><a href="contact.html">تواصل</a></li>
+    <li><a href="index.html#app" class="nav-cta">ابدأ الآن</a></li>
+  </ul>
+</nav>
+
+<div class="page-hero">
+  <div class="section-tag">التسعير</div>
+  <h1>ادفع حسب ما تحتاج</h1>
+  <p>ابدأ مجانًا. طوّر عندما تنمو.</p>
+
+  <div class="toggle-wrap">
+    <span class="toggle-label active" id="lbl-monthly">شهري</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="billing-toggle" onchange="toggleBilling()">
+      <div class="toggle-track"></div>
+      <div class="toggle-thumb"></div>
+    </label>
+    <span class="toggle-label" id="lbl-annual">سنوي <span class="save-badge">وفّر 30%</span></span>
+  </div>
+</div>
+
+<div class="pricing-grid">
+
+  <!-- مجاني -->
+  <div class="plan">
+    <div class="plan-name">مجاني</div>
+    <div class="plan-price"><sup>$</sup>0 <span class="period">/ شهر</span></div>
+    <div class="plan-annual"></div>
+    <div class="plan-desc">مثالي للتجربة والبداية</div>
+    <ul class="plan-features">
+      <li>3 فيديوهات / شهر</li>
+      <li>حتى 10 دقائق للفيديو</li>
+      <li>3 مقاطع لكل فيديو</li>
+      <li>ترجمة عربية تلقائية</li>
+      <li>تصدير بدون علامة مائية</li>
+      <li class="off">تتبع الوجه</li>
+      <li class="off">موسيقى خلفية</li>
+      <li class="off">إعادة كتابة الخطاف</li>
+    </ul>
+    <a href="index.html#app" class="btn-ghost">ابدأ مجانًا</a>
+  </div>
+
+  <!-- محترف -->
+  <div class="plan featured">
+    <div class="plan-badge">الأكثر شيوعًا</div>
+    <div class="plan-name">محترف</div>
+    <div class="plan-price" id="pro-price"><sup>$</sup>19 <span class="period">/ شهر</span></div>
+    <div class="plan-annual" id="pro-annual"></div>
+    <div class="plan-desc">للمنشئين الجادين الذين يريدون النمو</div>
+    <ul class="plan-features">
+      <li>30 فيديو / شهر</li>
+      <li>حتى ساعة للفيديو</li>
+      <li>10 مقاطع لكل فيديو</li>
+      <li>ترجمة عربية + إنجليزية + فرنسية</li>
+      <li>تتبع الوجه والقص التلقائي</li>
+      <li>موسيقى خلفية ذكية</li>
+      <li>إعادة كتابة الخطاف بالذكاء الاصطناعي</li>
+      <li>تصدير HD لجميع المنصات</li>
+    </ul>
+    <a href="contact.html" class="btn-primary">ابدأ 7 أيام مجانًا ←</a>
+  </div>
+
+  <!-- وكالة -->
+  <div class="plan">
+    <div class="plan-name">وكالة</div>
+    <div class="plan-price" id="agency-price"><sup>$</sup>49 <span class="period">/ شهر</span></div>
+    <div class="plan-annual" id="agency-annual"></div>
+    <div class="plan-desc">للفرق والوكالات ذات الحجم الكبير</div>
+    <ul class="plan-features">
+      <li>فيديوهات غير محدودة</li>
+      <li>حتى ساعتين للفيديو</li>
+      <li>مقاطع غير محدودة</li>
+      <li>ترجمة بـ 10 لغات</li>
+      <li>API للدمج مع أنظمتك</li>
+      <li>أولوية المعالجة السحابية</li>
+      <li>دعم مخصص 24/7</li>
+      <li>تقارير التفاعل والأداء</li>
+    </ul>
+    <a href="contact.html" class="btn-ghost">تحدث مع الفريق</a>
+  </div>
+
+</div>
+
+<!-- FAQ -->
+<div class="faq-section">
+  <h2>أسئلة شائعة</h2>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">هل أحتاج بطاقة ائتمان للبداية؟</div>
+    <div class="faq-a">لا. الخطة المجانية لا تحتاج أي معلومات دفع. تُدفع فقط عند الترقية.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">هل يدعم التطبيق اللغة العربية بشكل كامل؟</div>
+    <div class="faq-a">نعم. يدعم ClipAI الكتابة من اليمين إلى اليسار (RTL) بالكامل، ويُعطي الأولوية للمحتوى العربي في التحليل والترجمة.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">ما الفيديوهات المدعومة؟</div>
+    <div class="faq-a">يوتيوب، فيميو، Google Drive، Dropbox، وأي رابط MP4 مباشر. كذلك يمكنك رفع ملفات MP4, MOV, AVI, MKV مباشرة.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">هل يمكنني إلغاء الاشتراك في أي وقت؟</div>
+    <div class="faq-a">نعم، الإلغاء فوري وبدون رسوم. تحتفظ بوصولك حتى نهاية الفترة المدفوعة.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">كم يستغرق معالجة الفيديو؟</div>
+    <div class="faq-a">فيديو 30 دقيقة يُعالج في 3–5 دقائق. فيديو ساعتين يستغرق 10–15 دقيقة حسب جودة الرابط.</div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">Clip<span>AI</span></div>
+  <p class="footer-copy">© 2025 ClipAI · صُنع بشغف في الجزائر</p>
+</footer>
+
+<script>
+const prices = {
+  pro: { monthly: 19, annual: 13 },
+  agency: { monthly: 49, annual: 34 }
+};
+
+function toggleBilling() {
+  const annual = document.getElementById('billing-toggle').checked;
+  document.getElementById('lbl-monthly').classList.toggle('active', !annual);
+  document.getElementById('lbl-annual').classList.toggle('active', annual);
+
+  const pp = document.getElementById('pro-price');
+  const pa = document.getElementById('pro-annual');
+  const ap = document.getElementById('agency-price');
+  const aa = document.getElementById('agency-annual');
+
+  if (annual) {
+    pp.innerHTML = `<sup>$</sup>${prices.pro.annual} <span class="period">/ شهر</span>`;
+    pa.textContent = `يُدفع $${prices.pro.annual * 12} سنويًا`;
+    ap.innerHTML = `<sup>$</sup>${prices.agency.annual} <span class="period">/ شهر</span>`;
+    aa.textContent = `يُدفع $${prices.agency.annual * 12} سنويًا`;
+  } else {
+    pp.innerHTML = `<sup>$</sup>${prices.pro.monthly} <span class="period">/ شهر</span>`;
+    pa.textContent = '';
+    ap.innerHTML = `<sup>$</sup>${prices.agency.monthly} <span class="period">/ شهر</span>`;
+    aa.textContent = '';
+  }
+}
+
+function toggleFaq(el) {
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('open');
+}
+</script>
+</body>
+</html>
